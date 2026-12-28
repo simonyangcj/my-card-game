@@ -28,7 +28,7 @@ func setup(p_run, enemy_ids: Array) -> void:
 	max_energy = 3 + run.stat("energy")
 	var hero: Dictionary = Data.HEROES[run.hero]
 	player = {"uid": 0, "name": hero.name, "hp": run.hp, "max_hp": run.max_hp, "block": 0, "str": 0, "weak": 0, "vuln": 0, "powers": {},
-		"atk": run.stat("attack"), "def": run.stat("defense"), "regen": run.stat("regen"), "aim": 0}
+		"atk": run.total_stat("attack"), "def": run.total_stat("defense"), "regen": run.total_stat("regen"), "aim": 0}
 	var mult := _enemy_mult()
 	for id in enemy_ids:
 		var def: Dictionary = Data.ENEMIES[id]
@@ -63,7 +63,7 @@ func setup(p_run, enemy_ids: Array) -> void:
 ## x 是敌人血量倍率，y 是攻击倍率。
 func _enemy_mult() -> Vector2:
 	var chapter: Dictionary = Data.ACTS[run.act]
-	var mult := Vector2(chapter.hp_mult, chapter.atk_mult)
+	var mult := Vector2(chapter.hp_mult, chapter.atk_mult) * Data.level_mult(run.level)
 	if not run.dungeon.is_empty():
 		mult *= Vector2(Data.DUNGEON_MULT.hp, Data.DUNGEON_MULT.atk)
 	return mult

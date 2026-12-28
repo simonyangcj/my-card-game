@@ -100,11 +100,15 @@ func _build_top() -> void:
 	if screen is CombatScreen:
 		hp_text = "生命 %d / %d" % [screen.combat.player.hp, run.max_hp]
 	_hp_label = UI.label(_top, hp_text, Rect2(16, 10, 170, 32), 19, Color("ff8a80"), false)
-	UI.button(_top, "装备 %d" % run.bag.size(), Rect2(968, 8, 86, 36), show_equipment, 16)
+	UI.button(_top, "属性装备 %d" % run.bag.size(), Rect2(932, 8, 122, 36), show_equipment, 16)
 	UI.button(_top, "声音", Rect2(1062, 8, 78, 36), show_sound_settings, 16)
 	UI.label(_top, "金币 %d" % run.gold, Rect2(190, 10, 120, 32), 19, Color("ffd58a"), false)
 	UI.label(_top, "第%d章 %d/%d" % [run.act + 1, run.floor_index + 1, run.map.size()], Rect2(320, 10, 135, 32), 17, Color("b9b4a6"), false)
-	UI.button(_top, "遗物 %d" % run.relics.size(), Rect2(874, 8, 86, 36), show_relics, 16)
+	var level_text := "等级 %d（满级）" % run.level
+	if run.level < Data.MAX_LEVEL:
+		level_text = "等级 %d · 经验 %d/%d" % [run.level, run.xp, Data.xp_to_next(run.level)]
+	UI.label(_top, level_text, Rect2(470, 10, 220, 32), 17, Color("c9a6ff"), false)
+	UI.button(_top, "遗物 %d" % run.relics.size(), Rect2(838, 8, 86, 36), show_relics, 16)
 	UI.button(_top, "牌组 %d" % run.deck.size(), Rect2(1150, 8, 116, 36),
 		func(): show_cards("当前牌组", run.deck), 16)
 
@@ -315,8 +319,12 @@ func _on_combat_finished(result: String, kind: String) -> void:
 			run.add_relic(relic)
 	var loot: Dictionary = run.roll_loot(screen.combat.enemies.map(func(e): return e.id))
 	var lines := "获得 %d 金币" % loot.gold
+	if loot.xp > 0:
+		lines += "、%d 经验" % loot.xp
 	if relic != "":
 		lines += "，以及遗物「%s」：%s" % [Data.RELICS[relic].name, Data.RELICS[relic].desc]
+	if loot.levels > 0:
+		lines += "\n升到 %d 级！攻击力、防御力、生命上限各 +%d。" % [run.level, loot.levels]
 	var title := "胜利！"
 	var rare_bonus := 0.12 if kind == "elite" else 0.0
 	var on_done := show_map
@@ -343,8 +351,8 @@ func show_reward(text: String, choices: Array, items: Array = [], title := "胜�
 	if not on_done.is_valid():
 		on_done = show_map
 	var c := _blank(title)
-	UI.label(c, text, Rect2(100, 122, 1080, 78), 19)
-	UI.label(c, "选择一张牌加入牌组", Rect2(0, 200, 1280, 32), 20, Color("b9b4a6"))
+	UI.label(c, text, Rect2(100, 116, 1080, 88), 18)
+	UI.label(c, "选择一张牌加入牌组", Rect2(0, 208, 1280, 32), 20, Color("b9b4a6"))
 	for i in choices.size():
 		var inst: Dictionary = choices[i]
 		var view := CardView.create(inst)
@@ -532,7 +540,7 @@ func show_end(win: bool) -> void:
 	var c := _blank("蚀月崩落！" if win else "远征失败")
 	var hero: Dictionary = Data.HEROES[run.hero]
 	var text: String = hero.win if win else hero.lose
-	UI.label(c, "%s\n\n第 %d 章进度 %d / %d ，牌组 %d 张，遗物 %d 件" % [text, run.act + 1, run.floor_index + 1, run.map.size(), run.deck.size(), run.relics.size()],
+	UI.label(c, "%s\n\n第 %d 章进度 %d / %d ，等级 %d，牌组 %d 张，遗物 %d 件" % [text, run.act + 1, run.floor_index + 1, run.map.size(), run.level, run.deck.size(), run.relics.size()],
 		Rect2(240, 190, 800, 200), 22)
 	UI.button(c, "返回标题", Rect2(540, 450, 200, 54), show_title, 20)
 	_set_screen(c, false)

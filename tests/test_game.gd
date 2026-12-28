@@ -17,6 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_test_rules()
 	_test_save()
+	_test_levels()
 	_test_equipment()
 	_test_mage()
 	_test_acts()
@@ -108,6 +109,29 @@ func _test_save() -> void:
 	check(a.map == b.map and a.deck == b.deck and a.row == b.row, "读档内容应一致")
 	check(a.rng.randi() == b.rng.randi(), "读档后随机序列应一致")
 
+func _test_levels() -> void:
+	var run := RunState.new()
+	run.start(16)
+	run.relics = []
+	run.hp = 70
+	check(run.gain_xp(Data.xp_to_next(1) + Data.xp_to_next(2) + 3) == 2 and run.level == 3 and run.xp == 3, "经验应可一次连升多级")
+	check(run.max_hp == 77 and run.hp == 72, "每级生命上限和生命 +1")
+	run.add_loot(run.make_item(1, "weapon"))
+	var c := _new_combat(run, ["kazan"])
+	check(c.player.atk == 4 and c.player.def == 2, "攻防应为等级加装备")
+	var king: Dictionary = c.enemies[0]
+	var mult := Data.level_mult(3)
+	check(king.max_hp == roundi(170 * mult.x) and king.max_hp > 170, "敌人血量应随等级提高")
+	check(king.moves[3][0][1] == roundi(18 * mult.y) and king.moves[3][0][1] > 18, "敌人攻击应随等级提高")
+
+	run.save(TEST_SAVE)
+	var loaded := RunState.new()
+	check(loaded.load_save(TEST_SAVE) and loaded.level == 3 and loaded.xp == 3, "等级和经验应随存档保存")
+
+	run.gain_xp(100000)
+	check(run.level == Data.MAX_LEVEL and run.xp == 0 and run.max_hp == 75 + 24, "最高 25 级")
+	check(run.gain_xp(50) == 0 and run.roll_loot(["ash_bat"]).xp == 0, "满级后不再获得经验")
+
 func _test_equipment() -> void:
 	var run := RunState.new()
 	run.start(5)
@@ -193,11 +217,11 @@ func _test_mage() -> void:
 	e.hp = 40
 	c.play_card(0, e)
 	c.play_card(0, e)
-	check(e.burn == 5 + 2, "灼烧应能叠加")
+	check(e.burn == 7 + 3, "灼烧应能叠加")
 	e.block = 99
 	var hp: int = e.hp
 	c.end_turn()
-	check(hp - e.hp == 7 and e.burn == 6, "灼烧应无视格挡结算，然后减 1 层")
+	check(hp - e.hp == 10 and e.burn == 9, "灼烧应无视格挡结算，然后减 1 层")
 
 	c = _mage_fight(["deserter"], [])
 	e = c.enemies[0]
@@ -219,7 +243,7 @@ func _test_mage() -> void:
 
 	c = _mage_fight(["footman", "footman"], ["m_flamewave"])
 	c.play_card(0)
-	check(c.enemies.all(func(x): return x.burn == 2 and x.hp < x.max_hp), "群体火焰应伤害并灼烧全部敌人")
+	check(c.enemies.all(func(x): return x.burn == 3 and x.hp < x.max_hp), "群体火焰应伤害并灼烧全部敌人")
 	for x in c.enemies:
 		x.hp = 1
 	c.end_turn()

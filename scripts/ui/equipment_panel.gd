@@ -1,5 +1,5 @@
 extends ColorRect
-## 装备与背包弹窗。战斗中只能查看。
+## 属性、装备与背包弹窗。战斗中只能查看。
 
 signal changed
 signal closed
@@ -27,26 +27,23 @@ func render() -> void:
 		remove_child(child)
 		child.queue_free()
 
-	UI.label(self, "装备", Rect2(0, 20, 1280, 44), 32, Color("f0d488"))
-	UI.label(self, "金币 %d" % run.gold, Rect2(1060, 28, 180, 30), 20, Color("ffd58a"))
-	var summary := "攻击力 +%d    防御力 %d    自动回复 %d" % [run.stat("attack"), run.stat("defense"), run.stat("regen")]
-	if run.stat("energy") > 0:
-		summary += "    行动点 +%d" % run.stat("energy")
-	UI.label(self, summary, Rect2(0, 72, 1280, 30), 22)
-	var hint := "攻击力：每段攻击伤害增加。防御力：每段受到的攻击伤害减少（最多减一半）。自动回复：每回合开始时回血。"
+	UI.label(self, "属性与装备", Rect2(0, 8, 1280, 40), 30, Color("f0d488"))
+	UI.label(self, "金币 %d" % run.gold, Rect2(1060, 14, 180, 30), 20, Color("ffd58a"))
+	_add_attributes()
+	var hint := "每升 1 级：攻击力、防御力、生命上限各 +1。防御力每段最多减免一半伤害。自动回复：每回合开始时回血。"
 	if read_only:
 		hint = "战斗中无法更换或出售装备。"
-	UI.label(self, hint, Rect2(0, 100, 1280, 26), 15, Color("b9b4a6"))
+	UI.label(self, hint, Rect2(0, 134, 1280, 22), 14, Color("b9b4a6"))
 
-	var y := 134
+	var y := 158
 	for slot in Data.SLOTS:
 		_add_slot(slot, y)
-		y += 102
+		y += 97
 
-	UI.label(self, "背包（%d）" % run.bag.size(), Rect2(560, 140, 660, 30), 20)
+	UI.label(self, "背包（%d）" % run.bag.size(), Rect2(560, 160, 660, 30), 20)
 	_scroll = ScrollContainer.new()
-	_scroll.position = Vector2(560, 176)
-	_scroll.size = Vector2(660, 460)
+	_scroll.position = Vector2(560, 194)
+	_scroll.size = Vector2(660, 444)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 	var list := VBoxContainer.new()
@@ -62,6 +59,35 @@ func render() -> void:
 
 	UI.button(self, "返回", Rect2(565, 655, 150, 46), func(): closed.emit())
 
+## 顶部的人物属性：等级、经验、攻防来源，以及当前敌人增强幅度。
+func _add_attributes() -> void:
+	_frame(self, Rect2(60, 52, 1160, 80), Color("a9946a"))
+	var maxed: bool = run.level >= Data.MAX_LEVEL
+	UI.label(self, "等级 %d / %d" % [run.level, Data.MAX_LEVEL], Rect2(78, 58, 150, 30), 22, Color("f0d488"), false)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", UI.box(Color("17141f"), Color("55525e"), 4))
+	bar.add_theme_stylebox_override("fill", UI.box(Color("c9a6ff"), Color("8a6fb8"), 4))
+	bar.position = Vector2(236, 64)
+	bar.size = Vector2(240, 18)
+	bar.max_value = Data.xp_to_next(run.level)
+	bar.value = bar.max_value if maxed else run.xp
+	add_child(bar)
+	var progress := "已满级" if maxed else "经验 %d / %d" % [run.xp, Data.xp_to_next(run.level)]
+	UI.label(self, progress, Rect2(488, 58, 140, 30), 16, Color("efe8da"), false)
+	var mult := Data.level_mult(run.level)
+	var enemy := UI.label(self, "敌人随你的等级增强：生命 +%d%%，攻击 +%d%%" % [roundi((mult.x - 1) * 100), roundi((mult.y - 1) * 100)],
+		Rect2(650, 58, 552, 30), 15, Color("ffc0a8"), false)
+	enemy.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	var parts: Array[String] = ["生命 %d / %d" % [run.hp, run.max_hp]]
+	for key in Data.LEVEL_STATS:
+		parts.append("%s +%d（等级 %d，装备 %d）" % [Data.STATS[key], run.total_stat(key), run.level_stat(key), run.stat(key)])
+	parts.append("自动回复 %d" % run.stat("regen"))
+	if run.stat("energy") > 0:
+		parts.append("行动点 +%d" % run.stat("energy"))
+	UI.label(self, "    ".join(parts), Rect2(78, 94, 1124, 30), 18, Color("efe8da"), false)
+
 func _frame(parent: Node, rect: Rect2, border: Color) -> Panel:
 	var p := Panel.new()
 	p.position = rect.position
@@ -74,17 +100,17 @@ func _frame(parent: Node, rect: Rect2, border: Color) -> Panel:
 func _add_slot(slot: String, y: int) -> void:
 	var item = run.equipment.get(slot)
 	var border := Color(Data.RARITIES[item.rarity].color) if item else Color("55525e")
-	_frame(self, Rect2(60, y, 460, 96), border)
-	UI.gear_icon(self, Rect2(72, y + 12, 72, 72), slot, run.hero, border, not item)
-	UI.label(self, Data.SLOTS[slot], Rect2(158, y + 6, 60, 24), 15, Color("b9b4a6"), false)
+	_frame(self, Rect2(60, y, 460, 92), border)
+	UI.gear_icon(self, Rect2(72, y + 10, 72, 72), slot, run.hero, border, not item)
+	UI.label(self, Data.SLOTS[slot], Rect2(158, y + 4, 60, 24), 15, Color("b9b4a6"), false)
 	if not item:
-		UI.label(self, "（空）", Rect2(158, y + 40, 300, 32), 20, Color("77737f"), false)
+		UI.label(self, "（空）", Rect2(158, y + 38, 300, 32), 20, Color("77737f"), false)
 		return
-	UI.label(self, Data.RARITIES[item.rarity].name, Rect2(214, y + 6, 180, 24), 14, border, false)
-	UI.label(self, item.name, Rect2(158, y + 32, 250, 30), 20, border, false)
-	UI.label(self, Data.item_stats_text(item), Rect2(158, y + 64, 356, 26), 16, Color("efe8da"), false)
+	UI.label(self, Data.RARITIES[item.rarity].name, Rect2(214, y + 4, 180, 24), 14, border, false)
+	UI.label(self, item.name, Rect2(158, y + 30, 250, 30), 20, border, false)
+	UI.label(self, Data.item_stats_text(item), Rect2(158, y + 61, 356, 26), 16, Color("efe8da"), false)
 	if not read_only:
-		UI.button(self, "卸下", Rect2(424, y + 14, 82, 36), func():
+		UI.button(self, "卸下", Rect2(424, y + 12, 82, 36), func():
 			run.unequip(slot)
 			_after_change(), 15)
 

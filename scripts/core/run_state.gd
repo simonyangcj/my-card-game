@@ -25,6 +25,8 @@ var dungeon: Array = []
 var dungeon_total := 0
 var bag: Array = []  # 未穿戴的装备
 var equipment: Dictionary = {}  # 部位 -> 装备
+var level := 1
+var xp := 0  # 当前等级内已积累的经验
 
 func start(seed_value := -1, hero_id := "warrior") -> void:
 	if seed_value < 0:
@@ -63,6 +65,29 @@ func stat(key: String) -> int:
 		total += item.get(key, 0)
 	return total
 
+## 等级提供的某项属性。
+func level_stat(key: String) -> int:
+	return level - 1 if key in Data.LEVEL_STATS else 0
+
+## 等级加装备的属性总值。
+func total_stat(key: String) -> int:
+	return level_stat(key) + stat(key)
+
+## 获得经验，返回升了几级。满级后经验不再累积。
+func gain_xp(amount: int) -> int:
+	if level >= Data.MAX_LEVEL:
+		return 0
+	var before := level
+	xp += amount
+	while level < Data.MAX_LEVEL and xp >= Data.xp_to_next(level):
+		xp -= Data.xp_to_next(level)
+		level += 1
+		max_hp += 1
+		hp += 1
+	if level == Data.MAX_LEVEL:
+		xp = 0
+	return level - before
+
 func make_item(rarity: int, slot := "") -> Dictionary:
 	if slot == "":
 		slot = Data.SLOTS.keys()[rng.randi_range(0, Data.SLOTS.size() - 1)]
@@ -87,12 +112,14 @@ func add_loot(item: Dictionary) -> bool:
 	equipment[item.slot] = item
 	return true
 
-## 结算一场胜利：按每只怪物的等级发金币、掷装备。
+## 结算一场胜利：按每只怪物的等级发金币和经验、掷装备。
 func roll_loot(enemy_ids: Array) -> Dictionary:
 	var earned := 0
+	var experience := 0
 	var items: Array = []
 	var chapter: Dictionary = Data.ACTS[act]
 	for id in enemy_ids:
+		experience += Data.XP[Data.ENEMIES[id].tier]
 		var table: Dictionary = Data.LOOT[Data.ENEMIES[id].tier]
 		earned += rng.randi_range(table.gold[0], table.gold[1])
 		var rarity := -1
@@ -111,7 +138,9 @@ func roll_loot(enemy_ids: Array) -> Dictionary:
 	if has_relic("lucky_coin"):
 		earned = earned * 3 / 2
 	gold += earned
-	return {"gold": earned, "items": items}
+	if level >= Data.MAX_LEVEL:
+		experience = 0
+	return {"gold": earned, "items": items, "xp": experience, "levels": gain_xp(experience)}
 
 func is_last_act() -> bool:
 	return act >= Data.ACTS.size() - 1
@@ -282,7 +311,7 @@ func _node_type(f: int) -> String:
 	return "fight"
 
 const _FIELDS := ["hp", "max_hp", "gold", "deck", "relics", "map", "floor_index", "row", "remove_cost", "seen_events"]
-const _OPTIONAL_FIELDS := ["bag", "equipment", "hero", "act"]  # 旧存档里可能没有
+const _OPTIONAL_FIELDS := ["bag", "equipment", "hero", "act", "level", "xp"]  # 旧存档里可能没有
 
 func save(path := SAVE_PATH) -> void:
 	var d := {"seed": rng.seed, "state": rng.state}

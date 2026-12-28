@@ -89,7 +89,7 @@ func refresh() -> void:
 		if combat.player[entry[0]] > 0:
 			gear.append("%s +%d" % [entry[1], combat.player[entry[0]]])
 	if not gear.is_empty():
-		UI.label(_layer, "装备  " + "  ".join(gear), Rect2(90, 438, 260, 26), 15, Color("9ee6c0"))
+		UI.label(_layer, "属性  " + "  ".join(gear), Rect2(90, 438, 260, 26), 15, Color("9ee6c0"))
 	if combat.run.hero == "warrior":
 		var rage := UI.label(_layer, "怒气\n%d / %d" % [combat.rage, Combat.MAX_RAGE], Rect2(24, 450, 100, 72), 20, Color("ff8a70"))
 		rage.tooltip_text = "每次被敌人攻击命中获得 1 点怒气。部分卡牌需要消耗怒气。"

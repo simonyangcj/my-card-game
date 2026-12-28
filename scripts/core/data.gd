@@ -50,17 +50,17 @@ const CARDS := {
 
 	# ---------- 法师 ----------
 	# element 决定图标、特效和音效
-	"m_spark": {"name": "火花弹", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "starter", "fx": [["dmg", 4], ["burn", 2]], "up": {"fx": [["dmg", 6], ["burn", 3]]}},
+	"m_spark": {"name": "火花弹", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "starter", "fx": [["dmg", 4], ["burn", 3]], "up": {"fx": [["dmg", 6], ["burn", 4]]}},
 	"m_frost": {"name": "霜刺", "class": "mage", "element": "frost", "cost": 1, "type": "attack", "rarity": "starter", "fx": [["dmg", 3], ["freeze", 25]], "up": {"fx": [["dmg", 5], ["freeze", 35]]}},
 	"m_ward": {"name": "奥术屏障", "class": "mage", "cost": 1, "type": "skill", "rarity": "starter", "fx": [["block", 5]], "up": {"fx": [["block", 8]]}},
 	# 普通
-	"m_fireball": {"name": "炎爆球", "class": "mage", "element": "fire", "cost": 2, "type": "attack", "rarity": "common", "fx": [["dmg", 9], ["burn", 3]], "up": {"fx": [["dmg", 12], ["burn", 4]]}},
-	"m_dart": {"name": "炽羽箭", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg", 5], ["burn", 2]], "up": {"fx": [["dmg", 7], ["burn", 3]]}},
-	"m_kindling": {"name": "引燃", "class": "mage", "element": "fire", "cost": 1, "type": "skill", "rarity": "common", "fx": [["burn", 5]], "up": {"fx": [["burn", 7]]}},
+	"m_fireball": {"name": "炎爆球", "class": "mage", "element": "fire", "cost": 2, "type": "attack", "rarity": "common", "fx": [["dmg", 9], ["burn", 4]], "up": {"fx": [["dmg", 12], ["burn", 6]]}},
+	"m_dart": {"name": "炽羽箭", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg", 5], ["burn", 3]], "up": {"fx": [["dmg", 7], ["burn", 4]]}},
+	"m_kindling": {"name": "引燃", "class": "mage", "element": "fire", "cost": 1, "type": "skill", "rarity": "common", "fx": [["burn", 7]], "up": {"fx": [["burn", 10]]}},
 	"m_icebolt": {"name": "寒晶矢", "class": "mage", "element": "frost", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg", 5], ["freeze", 35]], "up": {"fx": [["dmg", 7], ["freeze", 45]]}},
 	"m_shards": {"name": "碎晶连射", "class": "mage", "element": "frost", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg", 3, 2], ["weak", 2]], "up": {"fx": [["dmg", 4, 2], ["weak", 3]]}},
 	"m_melt": {"name": "熔甲焰", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg", 6], ["vuln", 2]], "up": {"fx": [["dmg", 8], ["vuln", 3]]}},
-	"m_flamewave": {"name": "焰浪", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg_all", 3], ["burn_all", 2]], "up": {"fx": [["dmg_all", 5], ["burn_all", 3]]}},
+	"m_flamewave": {"name": "焰浪", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg_all", 3], ["burn_all", 3]], "up": {"fx": [["dmg_all", 5], ["burn_all", 4]]}},
 	"m_rime": {"name": "霜环", "class": "mage", "element": "frost", "cost": 1, "type": "attack", "rarity": "common", "fx": [["dmg_all", 4], ["weak_all", 1]], "up": {"fx": [["dmg_all", 6], ["weak_all", 2]]}},
 	"m_icemail": {"name": "凝霜护甲", "class": "mage", "element": "frost", "cost": 1, "type": "skill", "rarity": "common", "fx": [["block", 8]], "up": {"fx": [["block", 11]]}},
 	"m_study": {"name": "速读咒卷", "class": "mage", "cost": 1, "type": "skill", "rarity": "common", "fx": [["block", 4], ["draw", 2]], "up": {"fx": [["block", 6], ["draw", 2]]}},
@@ -69,16 +69,16 @@ const CARDS := {
 	"m_detonate": {"name": "爆燃", "class": "mage", "element": "fire", "cost": 1, "type": "attack", "rarity": "uncommon", "fx": [["dmg_burn", 2]], "up": {"fx": [["dmg_burn", 3]]}},
 	"m_deepfreeze": {"name": "深寒", "class": "mage", "element": "frost", "cost": 2, "type": "attack", "rarity": "uncommon", "fx": [["dmg", 9], ["freeze", 65]], "up": {"fx": [["dmg", 12], ["freeze", 80]]}},
 	"m_shatter": {"name": "碎冰", "class": "mage", "element": "frost", "cost": 1, "type": "attack", "rarity": "uncommon", "fx": [["dmg_shatter", 8]], "up": {"fx": [["dmg_shatter", 11]]}},
-	"m_firestorm": {"name": "焚野", "class": "mage", "element": "fire", "cost": 2, "type": "attack", "rarity": "uncommon", "fx": [["dmg_all", 6], ["burn_all", 3]], "up": {"fx": [["dmg_all", 9], ["burn_all", 4]]}},
+	"m_firestorm": {"name": "焚野", "class": "mage", "element": "fire", "cost": 2, "type": "attack", "rarity": "uncommon", "fx": [["dmg_all", 6], ["burn_all", 4]], "up": {"fx": [["dmg_all", 9], ["burn_all", 6]]}},
 	"m_whiteout": {"name": "凛风雪幕", "class": "mage", "element": "frost", "cost": 2, "type": "attack", "rarity": "uncommon", "fx": [["dmg_all", 7], ["freeze_all", 40]], "up": {"fx": [["dmg_all", 9], ["freeze_all", 50]]}},
 	"m_attune_fire": {"name": "火焰亲和", "class": "mage", "element": "fire", "cost": 1, "type": "power", "rarity": "uncommon", "fx": [["power", "kindle", 1]], "up": {"fx": [["power", "kindle", 2]]}},
 	"m_attune_frost": {"name": "寒霜亲和", "class": "mage", "element": "frost", "cost": 1, "type": "power", "rarity": "uncommon", "fx": [["power", "chill", 15]], "up": {"fx": [["power", "chill", 25]]}},
 	"m_frostskin": {"name": "霜肤", "class": "mage", "element": "frost", "cost": 1, "type": "power", "rarity": "uncommon", "fx": [["power", "bulwark", 3]], "up": {"fx": [["power", "bulwark", 5]]}},
 	# 稀有
-	"m_meteor": {"name": "陨火天降", "class": "mage", "element": "fire", "cost": 3, "type": "attack", "rarity": "rare", "fx": [["dmg_all", 14], ["burn_all", 5]], "up": {"fx": [["dmg_all", 19], ["burn_all", 7]]}},
+	"m_meteor": {"name": "陨火天降", "class": "mage", "element": "fire", "cost": 3, "type": "attack", "rarity": "rare", "fx": [["dmg_all", 14], ["burn_all", 7]], "up": {"fx": [["dmg_all", 19], ["burn_all", 10]]}},
 	"m_stillness": {"name": "万籁冰封", "class": "mage", "element": "frost", "cost": 3, "type": "attack", "rarity": "rare", "fx": [["dmg_all", 8], ["freeze_all", 100]], "exhaust": true, "up": {"cost": 2}},
-	"m_wildfire": {"name": "燎原之势", "class": "mage", "element": "fire", "cost": 2, "type": "power", "rarity": "rare", "fx": [["power", "wildfire", 2]], "up": {"fx": [["power", "wildfire", 3]]}},
-	"m_duality": {"name": "冰火同契", "class": "mage", "element": "fire", "cost": 2, "type": "attack", "rarity": "rare", "fx": [["dmg", 10], ["burn", 5], ["freeze", 40]], "up": {"fx": [["dmg", 13], ["burn", 6], ["freeze", 50]]}},
+	"m_wildfire": {"name": "燎原之势", "class": "mage", "element": "fire", "cost": 2, "type": "power", "rarity": "rare", "fx": [["power", "wildfire", 3]], "up": {"fx": [["power", "wildfire", 4]]}},
+	"m_duality": {"name": "冰火同契", "class": "mage", "element": "fire", "cost": 2, "type": "attack", "rarity": "rare", "fx": [["dmg", 10], ["burn", 7], ["freeze", 40]], "up": {"fx": [["dmg", 13], ["burn", 9], ["freeze", 50]]}},
 	"m_surge": {"name": "奥能涌流", "class": "mage", "cost": 0, "type": "skill", "rarity": "rare", "fx": [["energy", 2], ["draw", 1]], "exhaust": true, "up": {"fx": [["energy", 2], ["draw", 3]]}},
 
 	# ---------- 弓手 ----------
@@ -245,6 +245,26 @@ const ACTS := [
 
 # 副本里的怪物在本章倍率之上再乘一次
 const DUNGEON_MULT := {"hp": 1.2, "atk": 1.1}
+
+# ---------- 等级 ----------
+
+const MAX_LEVEL := 25
+# 每升 1 级，这些属性和生命上限各 +1
+const LEVEL_STATS := ["attack", "defense"]
+# 打赢后按每只怪物的等级给经验
+const XP := {"weak": 6, "normal": 8, "elite": 22, "boss": 50, "dungeon": 40}
+# 敌人随玩家等级增强：倍率 = 1 + 系数 × (等级-1) ^ curve。
+# 每级 +1 攻防在前期收益最大，所以敌人也是前期涨得快、后期放缓。
+const LEVEL_SCALING := {"hp": 0.24, "atk": 0.17, "curve": 0.45}
+
+## 从 level 级升到下一级需要的经验。
+static func xp_to_next(level: int) -> int:
+	return 6 + level
+
+## 敌人相对 1 级时的倍率，x 是血量，y 是攻击。
+static func level_mult(level: int) -> Vector2:
+	var steps := pow(level - 1, LEVEL_SCALING.curve)
+	return Vector2(1.0 + LEVEL_SCALING.hp * steps, 1.0 + LEVEL_SCALING.atk * steps)
 
 # ---------- 装备 ----------
 
