@@ -6,6 +6,9 @@ const Art = preload("res://scripts/ui/art.gd")
 static func theme() -> Theme:
 	var font := SystemFont.new()
 	font.font_names = PackedStringArray(["Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei"])
+	# 控件入树前就会排版文字，用的是引擎默认主题的字体。它没有汉字，
+	# 每次都要现查系统后备字体（每段十几毫秒），出牌时会明显卡顿。
+	ThemeDB.get_default_theme().default_font = font
 	var t := Theme.new()
 	t.default_font = font
 	t.default_font_size = 18
