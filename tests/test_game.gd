@@ -118,7 +118,9 @@ func _test_levels() -> void:
 	check(run.max_hp == 77 and run.hp == 72, "每级生命上限和生命 +1")
 	run.add_loot(run.make_item(1, "weapon"))
 	var c := _new_combat(run, ["kazan"])
-	check(c.player.atk == 4 and c.player.def == 2, "攻防应为等级加装备")
+	check(c.player.atk == 3 and c.player.def == 2, "攻防应为等级加装备")
+	check(Data.level_bonus("attack", 2) == 0 and Data.level_bonus("attack", 30) == 14 and Data.level_bonus("defense", 30) == 29, "攻击力每 2 级 +1，防御力每级 +1")
+	check(Data.level_up_text(2, 1, " ") == "防御力 +1 生命上限 +1" and Data.level_up_text(3, 1, " ") == "攻击力 +1 防御力 +1 生命上限 +1", "升级提示应只列出实际增加的属性")
 	var king: Dictionary = c.enemies[0]
 	var mult := Data.level_mult(3)
 	check(king.max_hp == roundi(170 * Data.ACTS[0].hp_mult * mult.x) and king.max_hp > roundi(170 * Data.ACTS[0].hp_mult), "敌人血量应随等级提高")
@@ -129,7 +131,7 @@ func _test_levels() -> void:
 	check(loaded.load_save(TEST_SAVE) and loaded.level == 3 and loaded.xp == 3, "等级和经验应随存档保存")
 
 	run.gain_xp(100000)
-	check(run.level == Data.MAX_LEVEL and run.xp == 0 and run.max_hp == 75 + 24, "最高 25 级")
+	check(run.level == Data.MAX_LEVEL and run.xp == 0 and run.max_hp == 75 + 29, "最高 30 级")
 	check(run.gain_xp(50) == 0 and run.roll_loot(["ash_bat"]).xp == 0, "满级后不再获得经验")
 
 func _test_equipment() -> void:

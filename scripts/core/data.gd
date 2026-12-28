@@ -248,18 +248,32 @@ const DUNGEON_MULT := {"hp": 1.2, "atk": 1.1}
 
 # ---------- 等级 ----------
 
-const MAX_LEVEL := 25
-# 每升 1 级，这些属性和生命上限各 +1
-const LEVEL_STATS := ["attack", "defense"]
+const MAX_LEVEL := 30
+# 每升几级，该属性 +1；生命上限固定每级 +1
+const LEVELS_PER_POINT := {"attack": 2, "defense": 1}
 # 打赢后按每只怪物的等级给经验
 const XP := {"weak": 6, "normal": 8, "elite": 22, "boss": 50, "dungeon": 40}
 # 敌人随玩家等级增强：倍率 = 1 + 系数 × (等级-1) ^ curve。
-# 每级 +1 攻防在前期收益最大，所以敌人也是前期涨得快、后期放缓。
+# 升级收益在前期最大，所以敌人也是前期涨得快、后期放缓。
 const LEVEL_SCALING := {"hp": 0.24, "atk": 0.17, "curve": 0.45}
 
 ## 从 level 级升到下一级需要的经验。
 static func xp_to_next(level: int) -> int:
 	return 6 + level
+
+## level 级提供的某项属性。
+static func level_bonus(key: String, level: int) -> int:
+	return (level - 1) / LEVELS_PER_POINT[key] if key in LEVELS_PER_POINT else 0
+
+## 升到 level 级、共升了 gained 级时增加的属性。没有增加的项不列出。
+static func level_up_text(level: int, gained: int, separator: String) -> String:
+	var parts: Array[String] = []
+	for key in LEVELS_PER_POINT:
+		var delta := level_bonus(key, level) - level_bonus(key, level - gained)
+		if delta > 0:
+			parts.append("%s +%d" % [STATS[key], delta])
+	parts.append("生命上限 +%d" % gained)
+	return separator.join(parts)
 
 ## 敌人相对 1 级时的倍率，x 是血量，y 是攻击。
 static func level_mult(level: int) -> Vector2:

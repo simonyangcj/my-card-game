@@ -67,7 +67,7 @@ func stat(key: String) -> int:
 
 ## 等级提供的某项属性。
 func level_stat(key: String) -> int:
-	return level - 1 if key in Data.LEVEL_STATS else 0
+	return Data.level_bonus(key, level)
 
 ## 等级加装备的属性总值。
 func total_stat(key: String) -> int:

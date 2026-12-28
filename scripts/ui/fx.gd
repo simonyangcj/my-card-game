@@ -59,7 +59,7 @@ static func level_up(parent: Node, level: int, gained: int, p_delay: float) -> v
 	parent.add_child(fx)
 	UI.label(fx, "升级！", Rect2(-280, -82, 560, 78), 56, Color("ffe27a"))
 	UI.label(fx, "等级 %d → %d" % [level - gained, level], Rect2(-280, 0, 560, 34), 24)
-	UI.label(fx, "攻击力 +%d    防御力 +%d    生命上限 +%d" % [gained, gained, gained], Rect2(-280, 40, 560, 30), 20, Color("9ee6c0"))
+	UI.label(fx, preload("res://scripts/core/data.gd").level_up_text(level, gained, "    "), Rect2(-280, 40, 560, 30), 20, Color("9ee6c0"))
 
 func _ready() -> void:
 	var t := create_tween()

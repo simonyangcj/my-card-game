@@ -30,7 +30,7 @@ func render() -> void:
 	UI.label(self, "属性与装备", Rect2(0, 8, 1280, 40), 30, Color("f0d488"))
 	UI.label(self, "金币 %d" % run.gold, Rect2(1060, 14, 180, 30), 20, Color("ffd58a"))
 	_add_attributes()
-	var hint := "每升 1 级：攻击力、防御力、生命上限各 +1。防御力每段最多减免一半伤害。自动回复：每回合开始时回血。"
+	var hint := "防御力、生命上限每级 +1，攻击力每 2 级 +1。防御力每段最多减免一半伤害。自动回复：每回合开始时回血。"
 	if read_only:
 		hint = "战斗中无法更换或出售装备。"
 	UI.label(self, hint, Rect2(0, 134, 1280, 22), 14, Color("b9b4a6"))
@@ -81,7 +81,7 @@ func _add_attributes() -> void:
 	enemy.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	var parts: Array[String] = ["生命 %d / %d" % [run.hp, run.max_hp]]
-	for key in Data.LEVEL_STATS:
+	for key in Data.LEVELS_PER_POINT:
 		parts.append("%s +%d（等级 %d，装备 %d）" % [Data.STATS[key], run.total_stat(key), run.level_stat(key), run.stat(key)])
 	parts.append("自动回复 %d" % run.stat("regen"))
 	if run.stat("energy") > 0:

@@ -327,7 +327,7 @@ func _on_combat_finished(result: String, kind: String) -> void:
 	if relic != "":
 		lines += "，以及遗物「%s」：%s" % [Data.RELICS[relic].name, Data.RELICS[relic].desc]
 	if loot.levels > 0:
-		lines += "\n升到 %d 级！攻击力、防御力、生命上限各 +%d。" % [run.level, loot.levels]
+		lines += "\n升到 %d 级！%s。" % [run.level, Data.level_up_text(run.level, loot.levels, "、")]
 	var title := "胜利！"
 	var rare_bonus := 0.12 if kind == "elite" else 0.0
 	var on_done := show_map
