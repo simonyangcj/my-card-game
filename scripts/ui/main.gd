@@ -11,6 +11,9 @@ const CombatScreen = preload("res://scripts/ui/combat_screen.gd")
 const MapScreen = preload("res://scripts/ui/map_screen.gd")
 const GameAudio = preload("res://scripts/ui/audio.gd")
 const EquipmentPanel = preload("res://scripts/ui/equipment_panel.gd")
+const Fx = preload("res://scripts/ui/fx.gd")
+
+const LEVEL_UP_DELAY := 0.7  # 等胜利音效过去一些再放升级
 
 var save_path := RunState.SAVE_PATH
 var run
@@ -346,6 +349,10 @@ func _on_combat_finished(result: String, kind: String) -> void:
 	show_reward(lines, run.card_choices(3, rare_bonus), loot.items, title, on_done)
 	audio.play_music("map")
 	audio.play("win")
+	# 放在这里而不是 show_reward 里：换装后重绘奖励界面时不应重播
+	if loot.levels > 0:
+		Fx.level_up(screen, run.level, loot.levels, LEVEL_UP_DELAY)
+		get_tree().create_timer(LEVEL_UP_DELAY).timeout.connect(audio.play.bind("levelup"))
 
 func show_reward(text: String, choices: Array, items: Array = [], title := "胜利！", on_done := Callable()) -> void:
 	if not on_done.is_valid():

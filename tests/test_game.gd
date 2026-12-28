@@ -121,7 +121,7 @@ func _test_levels() -> void:
 	check(c.player.atk == 4 and c.player.def == 2, "攻防应为等级加装备")
 	var king: Dictionary = c.enemies[0]
 	var mult := Data.level_mult(3)
-	check(king.max_hp == roundi(170 * mult.x) and king.max_hp > 170, "敌人血量应随等级提高")
+	check(king.max_hp == roundi(170 * Data.ACTS[0].hp_mult * mult.x) and king.max_hp > roundi(170 * Data.ACTS[0].hp_mult), "敌人血量应随等级提高")
 	check(king.moves[3][0][1] == roundi(18 * mult.y) and king.moves[3][0][1] > 18, "敌人攻击应随等级提高")
 
 	run.save(TEST_SAVE)
@@ -434,17 +434,17 @@ func _new_combat(run: RunState, enemy_ids: Array) -> Combat:
 	c.setup(run, enemy_ids)
 	return c
 
-## 第一章普通路线保持原强度，后两章和副本按倍率加强。
+## 第一章首领血量按本章倍率、招式保持原值，后两章和副本按倍率加强。
 func _test_difficulty() -> void:
 	var run := RunState.new()
 	run.start(12)
 	var base: Dictionary = Data.ENEMIES.kazan
 	var c := _new_combat(run, ["kazan"])
-	check(c.enemies[0].max_hp == base.hp[0] and c.enemies[0].moves == base.moves, "第一章首领数值应不变")
+	check(c.enemies[0].max_hp == roundi(base.hp[0] * Data.ACTS[0].hp_mult) and c.enemies[0].moves == base.moves, "第一章首领血量应按倍率、招式不变")
 	run.act = 2
 	c = _new_combat(run, ["eclipse_king"])
 	var king: Dictionary = c.enemies[0]
-	check(king.max_hp == roundi(380 * 1.4) and king.hp == king.max_hp, "第三章血量应按倍率提高")
+	check(king.max_hp == roundi(380 * Data.ACTS[2].hp_mult) and king.hp == king.max_hp, "第三章血量应按倍率提高")
 	check(king.moves[3][0][1] == roundi(32 * 1.25) and Data.ENEMIES.eclipse_king.moves[3][0][1] == 32, "攻击按倍率提高且不改原始数据")
 	run.act = 0
 	run.dungeon = [["crypt_spider"]]
@@ -651,9 +651,16 @@ func _test_ui() -> void:
 	check(s.combat.result == "win", "界面操作应能打完第一场战斗")
 	await create_timer(3.0).timeout
 	check(main.screen != s, "胜利后应进入奖励界面")
+	main.start_combat(["ash_bat"], "fight")
+	main.run.xp = Data.xp_to_next(main.run.level) - 1
+	main._on_combat_finished("win", "fight")
+	var banner := func(n): return n is Node2D and n.get("kind") == "levelup"
+	check(main.screen.get_children().any(banner), "升级时奖励界面应播放动画")
+	main._refresh.call()
+	check(not main.screen.get_children().any(banner), "重绘奖励界面不应重播升级动画")
 	for track in ["title", "map", "combat", "boss"]:
 		main.audio.play_music(track)
-	for sound in ["fire", "ice", "bow", "arrow_hit", "pierce_hit", "heavy_arrow", "volley", "mark", "click", "card", "swing", "hit", "heavy", "hurt", "block", "shield", "heal", "buff", "debuff", "die", "coin", "turn", "win", "lose"]:
+	for sound in ["levelup", "fire", "ice", "bow", "arrow_hit", "pierce_hit", "heavy_arrow", "volley", "mark", "click", "card", "swing", "hit", "heavy", "hurt", "block", "shield", "heal", "buff", "debuff", "die", "coin", "turn", "win", "lose"]:
 		main.audio.play(sound)
 	main.show_sound_settings()
 	main.close_modal()

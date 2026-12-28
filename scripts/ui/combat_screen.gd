@@ -8,7 +8,11 @@ signal sfx(sound: String)
 
 const Fx = preload("res://scripts/ui/fx.gd")
 const Arrow = preload("res://scripts/ui/arrow.gd")
-const ARROW_FLIGHT := 0.18
+const ARROW_FLIGHT := 0.24
+# 双方尽量靠两侧站，让箭矢和法术有足够的飞行距离
+const HERO_POS := Vector2(10, 140)
+const ENEMY_RIGHT_X := 1040
+const ENEMY_SPACING := 200
 const ARROW_HIT_SOUND := {"arrow": "arrow_hit", "volley": "arrow_hit", "pierce": "pierce_hit", "heavy": "heavy_arrow"}
 const Data = preload("res://scripts/core/data.gd")
 const Combat = preload("res://scripts/core/combat.gd")
@@ -68,11 +72,11 @@ func refresh() -> void:
 
 	_views.clear()
 	var hero: Dictionary = Data.HEROES[combat.run.hero]
-	_add_unit(combat.player, hero.art, Color(hero.color), Vector2(110, 140))
+	_add_unit(combat.player, hero.art, Color(hero.color), HERO_POS)
 	var count: int = combat.enemies.size()
 	for i in count:
 		var e: Dictionary = combat.enemies[i]
-		var x := 1040 - (count - 1 - i) * 230
+		var x := ENEMY_RIGHT_X - (count - 1 - i) * ENEMY_SPACING
 		# 刚被击杀的敌人还要出现一次，用来播放倒下动画
 		if e.hp <= 0 and not combat.events.any(func(ev): return ev.target.uid == e.uid):
 			continue
@@ -89,7 +93,7 @@ func refresh() -> void:
 		if combat.player[entry[0]] > 0:
 			gear.append("%s +%d" % [entry[1], combat.player[entry[0]]])
 	if not gear.is_empty():
-		UI.label(_layer, "属性  " + "  ".join(gear), Rect2(90, 438, 260, 26), 15, Color("9ee6c0"))
+		UI.label(_layer, "属性  " + "  ".join(gear), Rect2(0, 434, 240, 24), 15, Color("9ee6c0"))
 	if combat.run.hero == "warrior":
 		var rage := UI.label(_layer, "怒气\n%d / %d" % [combat.rage, Combat.MAX_RAGE], Rect2(24, 450, 100, 72), 20, Color("ff8a70"))
 		rage.tooltip_text = "每次被敌人攻击命中获得 1 点怒气。部分卡牌需要消耗怒气。"

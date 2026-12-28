@@ -1,10 +1,13 @@
 extends Node2D
 ## 一次性的打击特效，播完自动销毁。
 
-const DURATION := {"slash": 0.24, "spark": 0.3, "shield": 0.4, "heal": 0.6, "buff": 0.6, "curse": 0.6, "fire": 0.45, "ice": 0.45, "beam": 0.55, "reticle": 0.5}
+const UI = preload("res://scripts/ui/ui.gd")
+
+const DURATION := {"slash": 0.24, "spark": 0.3, "shield": 0.4, "heal": 0.6, "buff": 0.6, "curse": 0.6, "fire": 0.45, "ice": 0.45, "beam": 0.55, "reticle": 0.5, "levelup": 2.0}
 
 var kind := "slash"
 var color := Color.WHITE
+var delay := 0.0
 var reach_to := Vector2.ZERO  # 光束终点（相对起点）
 var progress := 0.0:
 	set(v):
@@ -45,14 +48,47 @@ static func bolt(parent: Node, from: Vector2, to: Vector2, p_color: Color, fligh
 	t.parallel().tween_property(orb, "rotation", TAU, flight)
 	t.tween_callback(orb.queue_free)
 
+## 屏幕中央的升级横幅。只做展示，不拦截点击。
+static func level_up(parent: Node, level: int, gained: int, p_delay: float) -> void:
+	var fx = load("res://scripts/ui/fx.gd").new()
+	fx.kind = "levelup"
+	fx.color = Color("ffd76a")
+	fx.delay = p_delay
+	fx.position = Vector2(640, 365)
+	fx.z_index = 9
+	parent.add_child(fx)
+	UI.label(fx, "升级！", Rect2(-280, -82, 560, 78), 56, Color("ffe27a"))
+	UI.label(fx, "等级 %d → %d" % [level - gained, level], Rect2(-280, 0, 560, 34), 24)
+	UI.label(fx, "攻击力 +%d    防御力 +%d    生命上限 +%d" % [gained, gained, gained], Rect2(-280, 40, 560, 30), 20, Color("9ee6c0"))
+
 func _ready() -> void:
 	var t := create_tween()
+	if delay > 0:
+		hide()
+		t.tween_interval(delay)
+		t.tween_callback(show)
+	if kind == "levelup":
+		scale = Vector2(0.3, 0.3)
+		t.tween_property(self, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "progress", 1.0, DURATION[kind])
+	if kind == "levelup":
+		t.parallel().tween_property(self, "modulate:a", 0.0, 0.4).set_delay(DURATION[kind] - 0.4)
 	t.tween_callback(queue_free)
 
 func _draw() -> void:
 	var c := Color(color, 1.0 - progress * progress)
 	match kind:
+		"levelup":
+			for i in 16:
+				var a := i * TAU / 16 + progress * 0.9
+				draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2.from_angle(a - 0.07) * 430, Vector2.from_angle(a + 0.07) * 430]), Color(color, 0.16))
+			draw_style_box(UI.box(Color(0.09, 0.07, 0.13, 0.96), color, 16), Rect2(-280, -92, 560, 180))
+			for i in 12:
+				# 横幅两侧各一列上升的箭头
+				var x := (-340.0 if i < 6 else 340.0) + (i % 3 - 1) * 26.0
+				var phase := fmod(progress * 1.6 + i * 0.17, 1.0)
+				var at := Vector2(x, 100.0 - 200.0 * phase)
+				draw_polyline(PackedVector2Array([at + Vector2(-11, 10), at, at + Vector2(11, 10)]), Color(color, sin(phase * PI)), 4.0)
 		"reticle":  # 从大到小收拢的准星
 			var r := 70.0 - 40.0 * minf(1.0, progress * 2.0)
 			draw_arc(Vector2.ZERO, r, 0, TAU, 40, c, 3.0, true)

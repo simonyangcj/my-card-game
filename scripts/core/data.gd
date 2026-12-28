@@ -223,19 +223,19 @@ const ENEMIES := {
 
 # 章节。easy 用于前 3 层遭遇，hard 用于之后。gold_mult / loot_mult 让后面的章节金币更多、装备品质更好。
 const ACTS := [
-	{"name": "熔喉山道", "music": "combat", "hp_mult": 1.0, "atk_mult": 1.0, "gold_mult": 1.0, "loot_mult": [1.0, 1.0, 1.0, 1.0, 1.0],
+	{"name": "熔喉山道", "music": "combat", "hp_mult": 1.3, "atk_mult": 1.0, "gold_mult": 1.0, "loot_mult": [1.0, 1.0, 1.0, 1.0, 1.0],
 		"easy": [["mire_stalker"], ["deserter"], ["ash_bat", "ash_bat"], ["footman", "ash_bat"]],
 		"hard": [["bandit", "archer"], ["footman", "footman"], ["shambler", "ash_bat"], ["deserter", "ash_bat"], ["mire_stalker", "footman"], ["ash_bat", "ash_bat", "ash_bat"]],
 		"elite": [["ironjaw"], ["warden"]], "boss": ["kazan"],
 		"dungeon": {"name": "废弃矿坑", "boss": ["crypt_spider"]},
 		"outro": "古龙倒下了，但烬冠早已被带往北方。"},
-	{"name": "霜痕雪原", "music": "combat2", "hp_mult": 1.2, "atk_mult": 1.1, "gold_mult": 1.3, "loot_mult": [0.6, 0.9, 1.5, 1.8, 2.0],
+	{"name": "霜痕雪原", "music": "combat2", "hp_mult": 1.56, "atk_mult": 1.1, "gold_mult": 1.3, "loot_mult": [0.6, 0.9, 1.5, 1.8, 2.0],
 		"easy": [["snow_wolf"], ["frost_wisp", "ice_beetle"], ["raider"], ["frost_wisp", "frost_wisp"]],
 		"hard": [["raider", "frost_wisp"], ["snow_wolf", "ice_beetle"], ["ice_beetle", "ice_beetle", "frost_wisp"], ["snow_wolf", "frost_wisp"], ["raider", "ice_beetle"]],
 		"elite": [["frost_bear"], ["frozen_knight"]], "boss": ["frost_queen"],
 		"dungeon": {"name": "冰封裂隙", "boss": ["abyss_serpent"]},
 		"outro": "霜冠碎裂，通往蚀月王庭的门开了。"},
-	{"name": "蚀月王庭", "music": "combat3", "hp_mult": 1.4, "atk_mult": 1.25, "gold_mult": 1.6, "loot_mult": [0.35, 0.7, 1.8, 2.8, 3.0],
+	{"name": "蚀月王庭", "music": "combat3", "hp_mult": 1.82, "atk_mult": 1.25, "gold_mult": 1.6, "loot_mult": [0.35, 0.7, 1.8, 2.8, 3.0],
 		"easy": [["oath_breaker"], ["shade", "gargoyle"], ["void_hound"], ["hex_lantern"]],
 		"hard": [["oath_breaker", "shade"], ["void_hound", "gargoyle"], ["hex_lantern", "shade"], ["shade", "shade", "gargoyle"], ["void_hound", "hex_lantern"]],
 		"elite": [["executioner"], ["colossus"]], "boss": ["eclipse_king"],
