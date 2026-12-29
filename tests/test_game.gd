@@ -130,6 +130,22 @@ func _test_levels() -> void:
 	var loaded := RunState.new()
 	check(loaded.load_save(TEST_SAVE) and loaded.level == 3 and loaded.xp == 3, "等级和经验应随存档保存")
 
+	# 等级系统之前的存档没有等级字段
+	var file := FileAccess.open(TEST_SAVE, FileAccess.READ)
+	var old: Dictionary = file.get_var()
+	file.close()
+	old.erase("level")
+	old.erase("xp")
+	for case in [[0, -1, 1], [2, 10, 21]]:  # [章节, 楼层, 应补到的等级]
+		old.act = case[0]
+		old.floor_index = case[1]
+		file = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+		file.store_var(old)
+		file.close()
+		var legacy := RunState.new()
+		check(legacy.load_save(TEST_SAVE) and legacy.level == case[2], "旧存档应按进度补发等级")
+		check(legacy.max_hp == old.max_hp + case[2] - 1 and legacy.hp == old.hp + case[2] - 1, "补发等级时应补上生命")
+
 	run.gain_xp(100000)
 	check(run.level == Data.MAX_LEVEL and run.xp == 0 and run.max_hp == 75 + 29, "最高 30 级")
 	check(run.gain_xp(50) == 0 and run.roll_loot(["ash_bat"]).xp == 0, "满级后不再获得经验")

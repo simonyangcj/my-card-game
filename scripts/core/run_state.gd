@@ -335,6 +335,8 @@ func load_save(path := SAVE_PATH) -> bool:
 	for k in _OPTIONAL_FIELDS:
 		if d.has(k):
 			set(k, d[k])
+	if not d.has("level"):  # 等级系统之前的存档：按进度补发，避免老角色从 1 级开始
+		gain_xp((act * (FLOORS + 1) + floor_index + 1) * Data.LEGACY_XP_PER_FLOOR)
 	if not _has_dungeon():  # 旧存档的地图：在还没走到的楼层补上副本
 		_add_dungeons(floor_index + 1)
 	return true

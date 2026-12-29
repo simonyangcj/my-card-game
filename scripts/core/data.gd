@@ -253,6 +253,8 @@ const MAX_LEVEL := 30
 const LEVELS_PER_POINT := {"attack": 2, "defense": 1}
 # 打赢后按每只怪物的等级给经验
 const XP := {"weak": 6, "normal": 8, "elite": 22, "boss": 50, "dungeon": 40}
+# 没有等级字段的旧存档，按每走过一层补这么多经验
+const LEGACY_XP_PER_FLOOR := 9
 # 敌人随玩家等级增强：倍率 = 1 + 系数 × (等级-1) ^ curve。
 # 升级收益在前期最大，所以敌人也是前期涨得快、后期放缓。
 const LEVEL_SCALING := {"hp": 0.24, "atk": 0.17, "curve": 0.45}
